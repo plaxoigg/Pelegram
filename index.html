@@ -1,0 +1,838 @@
+﻿﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pelegram</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Шрифты и базовые стили -->
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #0e1621;
+            --bg-secondary: #17212b;
+            --bg-accent: #2b5278;
+            --bg-input: #0f1f2e;
+            --color-primary: #ffffff;
+            --color-secondary: #a0b5c8;
+            --color-accent: #61a5ff;
+            --border-color: #1f2933;
+            --scrollbar-bg: #0b1015;
+            --scrollbar-thumb: #243447;
+            --message-in: #182533;
+            --message-out: #2b5278;
+            --danger: #e5534b;
+            --success: #3ac569;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: var(--bg-main);
+            color: var(--color-primary);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+        }
+
+        /* Контейнер приложения */
+        .app {
+            width: 100%;
+            max-width: 1400px;
+            height: 100vh;
+            display: flex;
+            background: var(--bg-secondary);
+        }
+
+        /* Левая колонка (список чатов) */
+        .sidebar {
+            width: 28%;
+            min-width: 260px;
+            max-width: 420px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-main);
+        }
+
+        .sidebar-header {
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header-title span:first-child {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .sidebar-header-title span:last-child {
+            font-size: 12px;
+            color: var(--color-secondary);
+        }
+
+        .sidebar-header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .circle-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-accent);
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .circle-btn.secondary {
+            background: var(--bg-input);
+        }
+
+        .sidebar-search {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-search input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 18px;
+            border: none;
+            outline: none;
+            font-size: 13px;
+            background: var(--bg-input);
+            color: var(--color-primary);
+        }
+
+        .sidebar-search input::placeholder {
+            color: var(--color-secondary);
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            padding: 10px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .chat-item:hover {
+            background: #17212b;
+        }
+
+        .chat-item.active {
+            background: #17212b;
+        }
+
+        .chat-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #2b5278;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        .chat-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .chat-main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-title {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .chat-time {
+            font-size: 11px;
+            color: var(--color-secondary);
+        }
+
+        .chat-main-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-last {
+            font-size: 12px;
+            color: var(--color-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        .chat-badge {
+            min-width: 18px;
+            height: 18px;
+            border-radius: 10px;
+            background: var(--bg-accent);
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        /* Центральная колонка (чат) */
+        .chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: url("https://telegram.org/img/tl_pattern_dark.png") center/auto repeat fixed,
+                        var(--bg-main);
+        }
+
+        .chat-header {
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 34, 0.96);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #2b5278;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .chat-header-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header-info span:first-child {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .chat-header-info span:last-child {
+            font-size: 12px;
+            color: var(--color-secondary);
+        }
+
+        .chat-header-right {
+            display: flex;
+            gap: 14px;
+            font-size: 18px;
+            color: var(--color-secondary);
+            align-items: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 10px 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .message-row {
+            display: flex;
+            margin-bottom: 2px;
+        }
+
+        .message-row.out {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 6px 8px 4px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.3;
+            position: relative;
+            color: var(--color-primary);
+        }
+
+        .message-row.in .message-bubble {
+            background: var(--message-in);
+            border-bottom-left-radius: 2px;
+        }
+
+        .message-row.out .message-bubble {
+            background: var(--message-out);
+            border-bottom-right-radius: 2px;
+        }
+
+        .message-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: var(--color-secondary);
+            margin-left: 4px;
+        }
+
+        .message-text {
+            word-wrap: break-word;
+        }
+
+        .message-date {
+            text-align: center;
+            margin: 6px 0;
+        }
+
+        .message-date span {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.35);
+            font-size: 11px;
+            color: var(--color-secondary);
+        }
+
+        .chat-input {
+            padding: 8px 12px;
+            border-top: 1px solid var(--border-color);
+            background: rgba(12, 19, 29, 0.98);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-input .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--color-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .chat-input .icon-btn.accent {
+            color: var(--color-accent);
+        }
+
+        .chat-input-field {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--bg-input);
+            border-radius: 18px;
+            padding: 6px 10px;
+        }
+
+        .chat-input-field input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--color-primary);
+            font-size: 13px;
+        }
+
+        .chat-input-field input::placeholder {
+            color: var(--color-secondary);
+        }
+
+        .chat-input-field .emoji-btn {
+            border: none;
+            background: transparent;
+            color: var(--color-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        /* Правая колонка (инфо) */
+        .info {
+            width: 26%;
+            min-width: 260px;
+            border-left: 1px solid var(--border-color);
+            background: #0b141f;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-header {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .info-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 14px 60px;
+        }
+
+        .info-section-title {
+            font-size: 12px;
+            color: var(--color-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 10px 0 6px;
+        }
+
+        .info-user-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 0 6px;
+        }
+
+        .info-avatar {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: #2b5278;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .info-user-name {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .info-user-status {
+            font-size: 12px;
+            color: var(--color-secondary);
+        }
+
+        .info-row {
+            padding: 6px 0;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .info-row-label {
+            font-size: 11px;
+            color: var(--color-secondary);
+            text-transform: uppercase;
+        }
+
+        .info-row-value {
+            font-size: 13px;
+        }
+
+        .info-actions {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-action-btn {
+            width: 100%;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: none;
+            text-align: left;
+            background: #17212b;
+            color: var(--color-primary);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .info-action-btn.danger {
+            color: var(--danger);
+        }
+
+        /* Скроллбар */
+        .chat-list::-webkit-scrollbar,
+        .chat-messages::-webkit-scrollbar,
+        .info-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-list::-webkit-scrollbar-track,
+        .chat-messages::-webkit-scrollbar-track,
+        .info-scroll::-webkit-scrollbar-track {
+            background: var(--scrollbar-bg);
+        }
+
+        .chat-list::-webkit-scrollbar-thumb,
+        .chat-messages::-webkit-scrollbar-thumb,
+        .info-scroll::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 4px;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .info {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app {
+                max-width: 100%;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-width: none;
+            }
+
+            .chat {
+                display: none;
+            }
+
+            .app.chat-open .sidebar {
+                display: none;
+            }
+
+            .app.chat-open .chat {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar-header-title span:first-child {
+                font-size: 14px;
+            }
+            .chat-header-info span:first-child {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app" id="app">
+    <!-- Левая колонка: чаты -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-header-title">
+                <span>Pelegram</span>
+                <span>Недавние чаты</span>
+            </div>
+            <div class="sidebar-header-actions">
+                <button class="circle-btn secondary" title="Настройки">☰</button>
+                <button class="circle-btn" title="Новый чат">＋</button>
+            </div>
+        </div>
+        <div class="sidebar-search">
+            <input type="text" placeholder="Поиск по Pelegram" id="chatSearch">
+        </div>
+        <div class="chat-list" id="chatList">
+            <!-- Чаты будут добавлены JS -->
+        </div>
+    </div>
+
+    <!-- Центральная колонка: активный чат -->
+    <div class="chat" id="chat">
+        <div class="chat-header">
+            <div class="chat-header-left">
+                <div class="chat-header-avatar" id="chatHeaderAvatar">
+                    PE
+                </div>
+                <div class="chat-header-info">
+                    <span id="chatHeaderTitle">Pelegram Design Chat</span>
+                    <span id="chatHeaderStatus">Был(а) недавно</span>
+                </div>
+            </div>
+            <div class="chat-header-right">
+                <span title="Поиск по чату">🔍</span>
+                <span title="Звонок">📞</span>
+                <span title="Информация о чате">ℹ️</span>
+            </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <!-- Сообщения будут добавлены JS -->
+        </div>
+        <div class="chat-input">
+            <button class="icon-btn accent" title="Стикеры / GIF">🧷</button>
+            <div class="chat-input-field">
+                <input id="messageInput" type="text" placeholder="Написать сообщение..." autocomplete="off">
+                <button class="emoji-btn" title="Эмодзи">😊</button>
+            </div>
+            <button class="icon-btn accent" id="sendBtn" title="Отправить">➤</button>
+        </div>
+    </div>
+
+    <!-- Правая колонка: информация о чате / контакте -->
+    <div class="info">
+        <div class="info-header">
+            Информация о чате
+        </div>
+        <div class="info-scroll" id="infoPanel">
+            <div class="info-user-card">
+                <div class="info-avatar" id="infoAvatar">PE</div>
+                <div class="info-user-name" id="infoName">Pelegram Design Chat</div>
+                <div class="info-user-status" id="infoStatus">Группа • 3 участника</div>
+            </div>
+
+            <div class="info-section-title">Данные</div>
+            <div class="info-row">
+                <div class="info-row-label">Username</div>
+                <div class="info-row-value" id="infoUsername">@pelegram_demo</div>
+            </div>
+            <div class="info-row">
+                <div class="info-row-label">Описание</div>
+                <div class="info-row-value" id="infoBio">
+                    Демонстрационная версия интерфейса, вдохновлённая Telegram Web. Без настоящего подключения к серверам.
+                </div>
+            </div>
+
+            <div class="info-section-title">Действия</div>
+            <div class="info-actions">
+                <button class="info-action-btn">Включить уведомления</button>
+                <button class="info-action-btn">Закрепить чат</button>
+                <button class="info-action-btn danger">Очистить историю</button>
+                <button class="info-action-btn danger">Покинуть чат</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Демоданные чатов
+    const chats = [
+        {
+            id: 1,
+            title: "Pelegram Design Chat",
+            lastMessage: "Добро пожаловать в демо Pelegram 👋",
+            time: "21:47",
+            unread: 3,
+            initials: "PE",
+            type: "group"
+        },
+        {
+            id: 2,
+            title: "GameDev / Roblox",
+            lastMessage: "Я запушил новую механику симулятора.",
+            time: "20:15",
+            unread: 0,
+            initials: "GR",
+            type: "group"
+        },
+        {
+            id: 3,
+            title: "UI Experiments",
+            lastMessage: "Попробуй сделать плавный drag-n-drop.",
+            time: "19:02",
+            unread: 1,
+            initials: "UI",
+            type: "group"
+        },
+        {
+            id: 4,
+            title: "Pelegram Ideas",
+            lastMessage: "Сделать мини-бота прямо в интерфейсе.",
+            time: "09:30",
+            unread: 2,
+            initials: "ID",
+            type: "group"
+        }
+    ];
+
+    // Демоданные сообщений для активного чата
+    const demoMessages = [
+        { id: 1, out: false, text: "Привет! Это демо интерфейса Pelegram.", time: "21:45" },
+        { id: 2, out: true,  text: "Выглядит очень похоже на Telegram Web, но полностью кастом.", time: "21:46" },
+        { id: 3, out: false, text: "Можно подвязать настоящий Telegram API или сделать свой backend.", time: "21:46" },
+        { id: 4, out: true,  text: "Сейчас это только фронтенд на HTML/CSS/JS.", time: "21:47" }
+    ];
+
+    const chatListEl = document.getElementById("chatList");
+    const chatMessagesEl = document.getElementById("chatMessages");
+    const messageInputEl = document.getElementById("messageInput");
+    const sendBtnEl = document.getElementById("sendBtn");
+    const appEl = document.getElementById("app");
+    const chatSearchEl = document.getElementById("chatSearch");
+
+    let activeChatId = 1;
+
+    function renderChats(filter = "") {
+        chatListEl.innerHTML = "";
+        chats
+            .filter(c => c.title.toLowerCase().includes(filter.toLowerCase()))
+            .forEach(chat => {
+                const item = document.createElement("div");
+                item.className = "chat-item" + (chat.id === activeChatId ? " active" : "");
+                item.dataset.id = chat.id;
+
+                item.innerHTML = `
+                    <div class="chat-avatar">${chat.initials}</div>
+                    <div class="chat-main">
+                        <div class="chat-main-header">
+                            <span class="chat-title">${chat.title}</span>
+                            <span class="chat-time">${chat.time}</span>
+                        </div>
+                        <div class="chat-main-bottom">
+                            <span class="chat-last">${chat.lastMessage}</span>
+                            ${chat.unread > 0 ? `<span class="chat-badge">${chat.unread}</span>` : ""}
+                        </div>
+                    </div>
+                `;
+
+                item.addEventListener("click", () => {
+                    activeChatId = chat.id;
+                    renderChats(filter);
+                    renderMessages();
+                    updateChatHeader(chat);
+                    // На мобильном при выборе чата — переключаемся на чат
+                    if (window.innerWidth <= 768) {
+                        appEl.classList.add("chat-open");
+                    }
+                });
+
+                chatListEl.appendChild(item);
+            });
+    }
+
+    function renderMessages() {
+        chatMessagesEl.innerHTML = "";
+
+        // Простая дата разделитель
+        const dateDivider = document.createElement("div");
+        dateDivider.className = "message-date";
+        dateDivider.innerHTML = `<span>Сегодня</span>`;
+        chatMessagesEl.appendChild(dateDivider);
+
+        demoMessages.forEach(msg => {
+            const row = document.createElement("div");
+            row.className = "message-row " + (msg.out ? "out" : "in");
+
+            row.innerHTML = `
+                <div class="message-bubble">
+                    <span class="message-text">${msg.text}</span>
+                    <span class="message-meta">
+                        <span>${msg.time}</span>
+                        ${msg.out ? "✓✓" : ""}
+                    </span>
+                </div>
+            `;
+
+            chatMessagesEl.appendChild(row);
+        });
+
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function updateChatHeader(chat) {
+        document.getElementById("chatHeaderAvatar").textContent = chat.initials;
+        document.getElementById("chatHeaderTitle").textContent = chat.title;
+        document.getElementById("chatHeaderStatus").textContent =
+            chat.type === "group" ? "Группа • демо участников" : "был(а) недавно";
+        // Правая панель
+        document.getElementById("infoAvatar").textContent = chat.initials;
+        document.getElementById("infoName").textContent = chat.title;
+    }
+
+    function sendMessage() {
+        const text = messageInputEl.value.trim();
+        if (!text) return;
+
+        const now = new Date();
+        const time = now.toTimeString().slice(0, 5);
+
+        const row = document.createElement("div");
+        row.className = "message-row out";
+        row.innerHTML = `
+            <div class="message-bubble">
+                <span class="message-text">${text}</span>
+                <span class="message-meta">
+                    <span>${time}</span> ✓✓
+                </span>
+            </div>
+        `;
+        chatMessagesEl.appendChild(row);
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+
+        messageInputEl.value = "";
+
+        // Обновляем lastMessage у чата
+        const chat = chats.find(c => c.id === activeChatId);
+        if (chat) {
+            chat.lastMessage = text;
+            chat.time = time;
+            renderChats(chatSearchEl.value);
+        }
+    }
+
+    // Инициализация
+    renderChats();
+    renderMessages();
+
+    sendBtnEl.addEventListener("click", sendMessage);
+    messageInputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    chatSearchEl.addEventListener("input", (e) => {
+        renderChats(e.target.value);
+    });
+
+    // На десктопе класс chat-open не нужен
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 768) {
+            appEl.classList.remove("chat-open");
+        }
+    });
+</script>
+</body>
+</html>
