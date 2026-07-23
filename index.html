@@ -2,35 +2,57 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>Pelegram Mini</title>
+  <title>Pelegram</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <style>
-    body {
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg-main: #0e1621;
+      --bg-secondary: #17212b;
+      --bg-accent: #2b5278;
+      --bg-input: #0f1f2e;
+      --color-primary: #ffffff;
+      --color-secondary: #a0b5c8;
+      --border-color: #1f2933;
+      --message-in: #182533;
+      --message-out: #2b5278;
+    }
+
+    html, body {
       margin: 0;
-      font-family: system-ui, sans-serif;
-      background: #0e1621;
-      color: #fff;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-main);
+      color: var(--color-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
       display: flex;
       justify-content: center;
-      height: 100vh;
+      align-items: stretch;
     }
 
     .app {
       width: 100%;
       max-width: 1200px;
+      height: 100vh;
       display: flex;
-      background: #17212b;
+      background: var(--bg-secondary);
     }
 
-    /* Сайдбар */
+    /* SIDEBAR */
+
     .sidebar {
       width: 30%;
       min-width: 260px;
-      border-right: 1px solid #1f2933;
+      border-right: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
-      background: #0e1621;
+      background: var(--bg-main);
     }
 
     .sidebar-header {
@@ -38,8 +60,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #17212b;
-      border-bottom: 1px solid #1f2933;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar-title-main {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .sidebar-title-sub {
+      font-size: 12px;
+      color: var(--color-secondary);
     }
 
     .profile-chip {
@@ -48,7 +80,7 @@
       gap: 6px;
       padding: 3px 8px;
       border-radius: 16px;
-      background: #0f1f2e;
+      background: var(--bg-input);
       font-size: 12px;
       cursor: pointer;
       max-width: 170px;
@@ -58,7 +90,7 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: #2b5278;
+      background: var(--bg-accent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -74,7 +106,7 @@
     .sidebar-search,
     .user-search {
       padding: 8px 10px;
-      border-bottom: 1px solid #1f2933;
+      border-bottom: 1px solid var(--border-color);
     }
 
     .sidebar-search input,
@@ -84,19 +116,19 @@
       border-radius: 16px;
       border: none;
       outline: none;
-      background: #0f1f2e;
-      color: #fff;
+      background: var(--bg-input);
+      color: var(--color-primary);
       font-size: 13px;
     }
 
     .sidebar-search input::placeholder,
     .user-search input::placeholder {
-      color: #a0b5c8;
+      color: var(--color-secondary);
     }
 
     .user-search-label {
       font-size: 11px;
-      color: #a0b5c8;
+      color: var(--color-secondary);
       margin-bottom: 4px;
     }
 
@@ -114,7 +146,7 @@
       border: none;
       border-radius: 14px;
       padding: 0 10px;
-      background: #2b5278;
+      background: var(--bg-accent);
       color: #fff;
       cursor: pointer;
       font-size: 12px;
@@ -132,11 +164,11 @@
       cursor: pointer;
       display: flex;
       justify-content: space-between;
-      color: #a0b5c8;
+      color: var(--color-secondary);
     }
 
     .user-item:hover {
-      background: #17212b;
+      background: var(--bg-secondary);
     }
 
     .user-item-username {
@@ -153,17 +185,17 @@
       display: flex;
       padding: 8px 10px;
       cursor: pointer;
-      border-bottom: 1px solid rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
     }
 
-    .chat-item:hover { background: #17212b; }
-    .chat-item.active { background: #17212b; }
+    .chat-item:hover { background: var(--bg-secondary); }
+    .chat-item.active { background: var(--bg-secondary); }
 
     .chat-avatar {
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: #2b5278;
+      background: var(--bg-accent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -185,18 +217,19 @@
 
     .chat-last {
       font-size: 12px;
-      color: #a0b5c8;
+      color: var(--color-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Окно чата */
+    /* CHAT WINDOW */
+
     .chat {
       flex: 1;
       display: flex;
       flex-direction: column;
-      background: #0e1621;
+      background: var(--bg-main);
     }
 
     .chat-header {
@@ -204,15 +237,15 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      border-bottom: 1px solid #1f2933;
-      background: #17212b;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-secondary);
     }
 
     .chat-header-avatar {
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: #2b5278;
+      background: var(--bg-accent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -231,7 +264,7 @@
 
     .chat-header-info span:last-child {
       font-size: 12px;
-      color: #a0b5c8;
+      color: var(--color-secondary);
     }
 
     .chat-messages {
@@ -260,25 +293,25 @@
     }
 
     .message-row.in .message-bubble {
-      background: #182533;
+      background: var(--message-in);
     }
 
     .message-row.out .message-bubble {
-      background: #2b5278;
+      background: var(--message-out);
     }
 
     .message-meta {
       font-size: 10px;
-      color: #a0b5c8;
+      color: var(--color-secondary);
       margin-left: 4px;
     }
 
     .chat-input {
       padding: 8px 10px;
-      border-top: 1px solid #1f2933;
+      border-top: 1px solid var(--border-color);
       display: flex;
       gap: 6px;
-      background: #17212b;
+      background: var(--bg-secondary);
     }
 
     .chat-input input {
@@ -287,28 +320,29 @@
       border: none;
       outline: none;
       padding: 7px 10px;
-      background: #0f1f2e;
-      color: #fff;
+      background: var(--bg-input);
+      color: var(--color-primary);
     }
 
     .chat-input input::placeholder {
-      color: #a0b5c8;
+      color: var(--color-secondary);
     }
 
     .chat-input button {
       border-radius: 18px;
       border: none;
       padding: 0 14px;
-      background: #2b5278;
+      background: var(--bg-accent);
       color: #fff;
       cursor: pointer;
     }
 
-    /* Модалка профиля */
+    /* PROFILE MODAL */
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.65);
+      background: rgba(0, 0, 0, 0.65);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -317,10 +351,10 @@
 
     .modal {
       width: 90%;
-      max-width: 380px;
+      max-width: 400px;
       background: #111823;
       border-radius: 10px;
-      border: 1px solid #1f2933;
+      border: 1px solid var(--border-color);
       padding: 12px 14px;
     }
 
@@ -332,7 +366,7 @@
 
     .modal-subtitle {
       font-size: 12px;
-      color: #a0b5c8;
+      color: var(--color-secondary);
       margin-bottom: 10px;
     }
 
@@ -349,21 +383,21 @@
 
     .modal-input {
       border-radius: 6px;
-      border: 1px solid #1f2933;
+      border: 1px solid var(--border-color);
       padding: 7px 10px;
-      background: #0f1f2e;
-      color: #fff;
+      background: var(--bg-input);
+      color: var(--color-primary);
       outline: none;
       font-size: 13px;
     }
 
     .modal-input::placeholder {
-      color: #a0b5c8;
+      color: var(--color-secondary);
     }
 
     .modal-hint {
       font-size: 11px;
-      color: #a0b5c8;
+      color: var(--color-secondary);
     }
 
     .modal-error {
@@ -389,13 +423,13 @@
     }
 
     .btn.primary {
-      background: #2b5278;
+      background: var(--bg-accent);
       color: #fff;
     }
 
     .btn.secondary {
       background: transparent;
-      color: #a0b5c8;
+      color: var(--color-secondary);
     }
   </style>
 </head>
@@ -404,7 +438,10 @@
   <!-- SIDEBAR -->
   <div class="sidebar">
     <div class="sidebar-header">
-      <div style="font-weight:600;font-size:14px;">Pelegram</div>
+      <div>
+        <div class="sidebar-title-main">Pelegram</div>
+        <div class="sidebar-title-sub">Недавние чаты</div>
+      </div>
       <div class="profile-chip" id="profileChip">
         <div class="profile-chip-avatar" id="profileChipAvatar">GU</div>
         <div class="profile-chip-text" id="profileChipText">Гость</div>
@@ -427,7 +464,7 @@
     <div class="chat-list" id="chatList"></div>
   </div>
 
-  <!-- CHAT -->
+  <!-- CHAT WINDOW -->
   <div class="chat">
     <div class="chat-header">
       <div class="chat-header-avatar" id="chatHeaderAvatar">PE</div>
@@ -439,17 +476,17 @@
     <div class="chat-messages" id="chatMessages"></div>
     <div class="chat-input">
       <input id="messageInput" placeholder="Написать сообщение..." />
-      <button id="sendBtn">Отпр.</button>
+      <button id="sendBtn">Отправить</button>
     </div>
   </div>
 </div>
 
-<!-- МОДАЛКА ПРОФИЛЯ -->
+<!-- PROFILE MODAL -->
 <div class="modal-backdrop" id="profileModal">
   <div class="modal">
     <div class="modal-title">Создание профиля</div>
     <div class="modal-subtitle">
-      Укажи никнейм и уникальный @username.
+      Укажи никнейм и уникальный @username, по которому тебя найдут.
     </div>
 
     <div class="modal-row">
@@ -474,9 +511,11 @@
 </div>
 
 <script>
+  // --- CONSTANTS / STORAGE KEYS ---
   const STORAGE_CURRENT = "pelegram_current_user";
-  const STORAGE_USERS = "pelegram_all_users";
+  const STORAGE_USERS   = "pelegram_all_users";
 
+  // --- STORAGE HELPERS ---
   function loadCurrentUser() {
     const raw = localStorage.getItem(STORAGE_CURRENT);
     if (!raw) return null;
@@ -507,9 +546,10 @@
     }
   }
 
+  // --- HELPERS ---
   function initials(name, username) {
-    const base = name?.trim() || username?.replace("@","") || "GU";
-    return base.slice(0,2).toUpperCase();
+    const base = (name && name.trim()) || (username || "").replace("@", "") || "GU";
+    return base.slice(0, 2).toUpperCase();
   }
 
   function validateUsername(raw) {
@@ -523,13 +563,20 @@
     return { ok: true, username: "@" + uname };
   }
 
-  // данные чатов/сообщений
-  const chats = [];        // {id, title, peerUsername, initials, lastMessage}
-  const messages = {};     // chatId -> [ {out,text,time} ]
+  function searchUsersByUsername(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const users = loadUsers();
+    return users.filter(u => u.username.toLowerCase().includes(q));
+  }
+
+  // --- CHAT STATE ---
+  const chats = [];       // {id, title, peerUsername, initials, lastMessage}
+  const messages = {};    // chatId -> [ {out, text, time} ]
   let activeChatId = null;
   let currentUser = null;
 
-  // элементы
+  // --- DOM REFS ---
   const profileModal = document.getElementById("profileModal");
   const profileNameInput = document.getElementById("profileNameInput");
   const profileUsernameInput = document.getElementById("profileUsernameInput");
@@ -555,6 +602,7 @@
   const userSearchBtn = document.getElementById("userSearchBtn");
   const userSearchResults = document.getElementById("userSearchResults");
 
+  // --- RENDER PROFILE ---
   function renderProfileChip() {
     if (!currentUser) {
       profileChipAvatar.textContent = "GU";
@@ -565,6 +613,7 @@
     profileChipText.textContent = currentUser.username || currentUser.name || "Профиль";
   }
 
+  // --- RENDER CHATS / MESSAGES ---
   function renderChats(filter = "") {
     chatListEl.innerHTML = "";
     chats
@@ -615,6 +664,7 @@
     renderMessages();
   }
 
+  // --- DIRECT MESSAGES ---
   function openDirectChatWithUser(user) {
     if (!user.username) return;
     let chat = chats.find(c => c.peerUsername === user.username);
@@ -630,7 +680,7 @@
       messages[chat.id] = [
         {
           out: false,
-          text: "Это начало приватного демо-диалога с " + (user.name || user.username),
+          text: "Это начало приватного диалога с " + (user.name || user.username),
           time: "21:00"
         }
       ];
@@ -638,11 +688,13 @@
     openChat(chat.id);
   }
 
+  // --- SEND MESSAGE ---
   function sendMessage() {
     const text = messageInput.value.trim();
     if (!text || !activeChatId) return;
     const now = new Date();
-    const time = now.toTimeString().slice(0,5);
+    const time = now.toTimeString().slice(0, 5);
+
     if (!messages[activeChatId]) messages[activeChatId] = [];
     messages[activeChatId].push({ out: true, text, time });
 
@@ -654,7 +706,7 @@
     renderChats(chatSearchInput.value);
   }
 
-  // модалка профиля
+  // --- PROFILE MODAL ---
   function openProfileModal(edit = false) {
     profileModal.style.display = "flex";
     profileError.textContent = "";
@@ -676,6 +728,7 @@
       profileError.textContent = check.msg;
       return;
     }
+
     const users = loadUsers();
     const existsOther = users.some(u =>
       u.username.toLowerCase() === check.username.toLowerCase() &&
@@ -685,6 +738,7 @@
       profileError.textContent = "Такой @username уже занят.";
       return;
     }
+
     const user = currentUser || { id: "u_" + Date.now() };
     user.name = name;
     user.username = check.username;
@@ -709,14 +763,7 @@
     openProfileModal(true);
   });
 
-  // поиск пользователей
-  function searchUsersByUsername(query) {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const users = loadUsers();
-    return users.filter(u => u.username.toLowerCase().includes(q));
-  }
-
+  // --- USER SEARCH ---
   function renderUserResults(list) {
     userSearchResults.innerHTML = "";
     list.forEach(u => {
@@ -740,33 +787,32 @@
     renderUserResults(res);
   });
 
-  userSearchInput.addEventListener("keydown", e => {
+  userSearchInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       const res = searchUsersByUsername(userSearchInput.value);
       renderUserResults(res);
     }
   });
 
-  // фильтр чатов
-  chatSearchInput.addEventListener("input", e => {
+  // --- OTHER EVENTS ---
+  chatSearchInput.addEventListener("input", (e) => {
     renderChats(e.target.value);
   });
 
-  // отправка сообщений
   sendBtn.addEventListener("click", sendMessage);
-  messageInput.addEventListener("keydown", e => {
+  messageInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
       sendMessage();
     }
   });
 
-  // init
+  // --- INIT ---
   (function init() {
     currentUser = loadCurrentUser();
     renderProfileChip();
 
-    // для теста закинем одного "бота"
+    // тестовый бот, чтобы было кого искать
     const users = loadUsers();
     if (!users.some(u => u.username === "@testbot")) {
       users.push({ id: "u_testbot", name: "Test Bot", username: "@testbot" });
@@ -783,4 +829,4 @@
   })();
 </script>
 </body>
-    </html>
+      </html>
